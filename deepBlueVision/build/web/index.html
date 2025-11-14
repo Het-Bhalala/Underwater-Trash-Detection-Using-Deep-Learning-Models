@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Upload with Radio Buttons</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #f0f0f0; /* Background Color */
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            transition: background-image 2s ease; /* Transition for background image change */
+        }
+
+        /* Container Styles */
+        .container {
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        /* Form Styles */
+        form {
+            margin-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        /* File Input Styles */
+        #file {
+            display: none;
+        }
+
+        .custom-file-upload {
+            display: inline-block;
+            border: 1px solid #ccc;
+            background-color: #363795;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .custom-file-upload:hover {
+            background-color: #005c97;
+        }
+
+        /* Radio Button Styles */
+        .radio-group {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .form-group input[type="radio"] {
+            display: none;
+        }
+
+        .radio-label {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.8);
+            color: #363795;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Radio Button Customization */
+        .radio-label::before {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            vertical-align: middle;
+        }
+
+        input[type="radio"]:checked + .radio-label::before {
+            background-color: #363795;
+            border-color: #363795;
+        }
+
+        /* Color the radio label when selected */
+        .form-group input[type="radio"]:checked + .radio-label {
+            background-color: #005c97; /* Change to the desired color */
+            color: white; /* Change to the desired color */
+        }
+
+        /* Submit Button Styles */
+        input[type="submit"] {
+            background-color: #005c97;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #363795;
+        }
+
+        /* Image Preview Styles */
+        #imagePreview {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px dashed #363795;
+            border-radius: 10px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        #imagePreview img {
+            max-width: 100%;
+            max-height: 300px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Content Container -->
+    <div class="container">
+        <h2 style="color: #363795;">Upload a File and Select an Option</h2>
+        <form action="NewServlet" method="post" enctype="multipart/form-data">
+            <!-- File Input -->
+            <div class="form-group">
+                <label for="file" class="custom-file-upload">Choose File</label>
+                <input type="file" name="file" id="file" onchange="previewImage(event)">
+            </div>
+
+            <!-- Image Preview -->
+            <div id="imagePreview">No image selected</div>
+
+            <!-- Radio Buttons -->
+            <div class="radio-group">
+                <div class="form-group">
+                    <input type="radio" name="algorithm" id="maskrcnn" value="maskrcnn">
+                    <label for="maskrcnn" class="radio-label" onclick="selectRadioButton('maskrcnn')">Mask R-CNN</label>
+                </div>
+                <div class="form-group">
+                    <input type="radio" name="algorithm" id="yolov8" value="yolov8">
+                    <label for="yolov8" class="radio-label" onclick="selectRadioButton('yolov8')">YOLOv8</label>
+                </div>
+                <div class="form-group">
+                    <input type="radio" name="algorithm" id="yolact" value="yolact">
+                    <label for="yolact" class="radio-label" onclick="selectRadioButton('yolact')">YOLACT</label>
+                </div>
+                <div class="form-group">
+                    <input type="radio" name="algorithm" id="efficientdet" value="efficientdet">
+                    <label for="efficientdet" class="radio-label" onclick="selectRadioButton('efficientdet')">EfficientDet-D0</label>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <input type="submit" value="Submit">
+        </form>
+    </div>
+
+    <script>
+        function previewImage(event) {
+            var reader = new FileReader();
+            reader.onload = function(){
+                var img = document.createElement("img");
+                img.src = reader.result;
+                var preview = document.getElementById("imagePreview");
+                preview.innerHTML = "";
+                preview.appendChild(img);
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function selectRadioButton(id) {
+            document.getElementById(id).checked = true;
+        }
+
+        // Function to change background image periodically
+        var backgroundImageIndex = 0;
+        var backgroundImages = [
+            "background.jpg",
+            "background.jpg",
+            "background.jpg"
+        ];
+
+        function changeBackgroundImage() {
+            document.body.style.backgroundImage = "url('" + backgroundImages[backgroundImageIndex] + "')";
+            backgroundImageIndex = (backgroundImageIndex + 1) % backgroundImages.length;
+        }
+
+        // Change background image every 2 seconds
+        setInterval(changeBackgroundImage, 2000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Display Image</title>
+</head>
+<body>
+    <div id="imagePreview"></div>
+
+    <script>
+        function displayImage(imagePath) {
+            // Check if FileReader is supported
+            if (window.FileReader) {
+                var reader = new FileReader();
+                reader.onload = function(){
+                    var img = document.createElement("img");
+                    img.src = reader.result;
+                    var preview = document.getElementById("imagePreview");
+                    preview.innerHTML = "";
+                    preview.appendChild(img);
+                };
+                // Read the image file
+                var file = new File([new Blob()], imagePath);
+                reader.readAsDataURL(file);
+            } else {
+                // FileReader is not supported, handle accordingly
+                console.error("FileReader is not supported.");
+            }
+        }
+
+        // Retrieve the image path from URL parameter
+        var urlParams = new URLSearchParams(window.location.search);
+        var imagePath = urlParams.get('imageUrl');
+
+        // Call the displayImage function with the retrieved image path
+        displayImage(imagePath);
+    </script>
+</body>
+</html>
